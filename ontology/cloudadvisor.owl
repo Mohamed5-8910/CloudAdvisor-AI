@@ -1,0 +1,538 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xml:base="http://example.org/cloudadvisor.owl"
+         xmlns="http://example.org/cloudadvisor.owl#">
+
+<owl:Ontology rdf:about="http://example.org/cloudadvisor.owl">
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Simplified academic AWS recommendation policies; not production architecture guidance.</rdfs:comment>
+</owl:Ontology>
+
+<owl:ObjectProperty rdf:about="#hasRequirement">
+  <rdfs:domain rdf:resource="#Application"/>
+  <rdfs:range rdf:resource="#Requirement"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#recommendedService">
+  <rdfs:domain rdf:resource="#Application"/>
+  <rdfs:range rdf:resource="#CloudService"/>
+</owl:ObjectProperty>
+
+<owl:DatatypeProperty rdf:about="#applicationName">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Application"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#requirementDetail">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Requirement"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#serviceProvider">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#CloudService"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+</owl:DatatypeProperty>
+
+<owl:Class rdf:about="#Application">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:onProperty rdf:resource="#hasRequirement"/>
+      <owl:allValuesFrom rdf:resource="#Requirement"/>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:onProperty rdf:resource="#recommendedService"/>
+      <owl:allValuesFrom rdf:resource="#CloudService"/>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+</owl:Class>
+
+<owl:Class rdf:about="#CloudService">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Requirement">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+</owl:Class>
+
+<owl:Class rdf:about="#ComputeService">
+  <rdfs:subClassOf rdf:resource="#CloudService"/>
+</owl:Class>
+
+<owl:Class rdf:about="#StorageService">
+  <rdfs:subClassOf rdf:resource="#CloudService"/>
+</owl:Class>
+
+<owl:Class rdf:about="#DatabaseService">
+  <rdfs:subClassOf rdf:resource="#CloudService"/>
+</owl:Class>
+
+<owl:Class rdf:about="#NetworkingService">
+  <rdfs:subClassOf rdf:resource="#CloudService"/>
+</owl:Class>
+
+<owl:Class rdf:about="#StaticWebsite">
+  <rdfs:subClassOf rdf:resource="#Application"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Application"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#hasRequirement"/>
+          <owl:someValuesFrom rdf:resource="#StaticWebsiteHostingRequirement"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:onProperty rdf:resource="#recommendedService"/>
+      <owl:hasValue rdf:resource="#AmazonS3"/>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+</owl:Class>
+
+<owl:Class rdf:about="#ContainerizedApplication">
+  <rdfs:subClassOf rdf:resource="#Application"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Application"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#hasRequirement"/>
+          <owl:someValuesFrom rdf:resource="#ContainerizedWorkloadRequirement"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:onProperty rdf:resource="#recommendedService"/>
+      <owl:hasValue rdf:resource="#AmazonECSWithAWSFargate"/>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+</owl:Class>
+
+<owl:Class rdf:about="#EventDrivenApplication">
+  <rdfs:subClassOf rdf:resource="#Application"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Application"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#hasRequirement"/>
+          <owl:someValuesFrom rdf:resource="#EventDrivenFunctionRequirement"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:onProperty rdf:resource="#recommendedService"/>
+      <owl:hasValue rdf:resource="#AWSLambda"/>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+</owl:Class>
+
+<owl:Class rdf:about="#VirtualServerApplication">
+  <rdfs:subClassOf rdf:resource="#Application"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Application"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#hasRequirement"/>
+          <owl:someValuesFrom rdf:resource="#OSControlRequirement"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:onProperty rdf:resource="#recommendedService"/>
+      <owl:hasValue rdf:resource="#AmazonEC2"/>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+</owl:Class>
+
+<owl:Class rdf:about="#StaticWebsiteHostingRequirement">
+  <rdfs:subClassOf rdf:resource="#Requirement"/>
+</owl:Class>
+
+<owl:Class rdf:about="#ContainerizedWorkloadRequirement">
+  <rdfs:subClassOf rdf:resource="#Requirement"/>
+</owl:Class>
+
+<owl:Class rdf:about="#EventDrivenFunctionRequirement">
+  <rdfs:subClassOf rdf:resource="#Requirement"/>
+</owl:Class>
+
+<owl:Class rdf:about="#OSControlRequirement">
+  <rdfs:subClassOf rdf:resource="#Requirement"/>
+</owl:Class>
+
+<owl:Class rdf:about="#RelationalDatabaseRequirement">
+  <rdfs:subClassOf rdf:resource="#Requirement"/>
+</owl:Class>
+
+<owl:Class rdf:about="#KeyValueDatabaseRequirement">
+  <rdfs:subClassOf rdf:resource="#Requirement"/>
+</owl:Class>
+
+<owl:Class rdf:about="#ObjectStorageRequirement">
+  <rdfs:subClassOf rdf:resource="#Requirement"/>
+</owl:Class>
+
+<owl:Class rdf:about="#GlobalContentDeliveryRequirement">
+  <rdfs:subClassOf rdf:resource="#Requirement"/>
+</owl:Class>
+
+<owl:Class rdf:about="#LoadBalancingRequirement">
+  <rdfs:subClassOf rdf:resource="#Requirement"/>
+</owl:Class>
+
+<owl:Class rdf:about="#RelationalDatabaseApplication">
+  <rdfs:subClassOf rdf:resource="#Application"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Application"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#hasRequirement"/>
+          <owl:someValuesFrom rdf:resource="#RelationalDatabaseRequirement"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:onProperty rdf:resource="#recommendedService"/>
+      <owl:hasValue rdf:resource="#AmazonRDS"/>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+</owl:Class>
+
+<owl:Class rdf:about="#KeyValueDatabaseApplication">
+  <rdfs:subClassOf rdf:resource="#Application"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Application"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#hasRequirement"/>
+          <owl:someValuesFrom rdf:resource="#KeyValueDatabaseRequirement"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:onProperty rdf:resource="#recommendedService"/>
+      <owl:hasValue rdf:resource="#AmazonDynamoDB"/>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+</owl:Class>
+
+<owl:Class rdf:about="#ObjectStorageApplication">
+  <rdfs:subClassOf rdf:resource="#Application"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Application"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#hasRequirement"/>
+          <owl:someValuesFrom rdf:resource="#ObjectStorageRequirement"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:onProperty rdf:resource="#recommendedService"/>
+      <owl:hasValue rdf:resource="#AmazonS3"/>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+</owl:Class>
+
+<owl:Class rdf:about="#GlobalContentDeliveryApplication">
+  <rdfs:subClassOf rdf:resource="#Application"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Application"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#hasRequirement"/>
+          <owl:someValuesFrom rdf:resource="#GlobalContentDeliveryRequirement"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:onProperty rdf:resource="#recommendedService"/>
+      <owl:hasValue rdf:resource="#AmazonCloudFront"/>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+</owl:Class>
+
+<owl:Class rdf:about="#LoadBalancedApplication">
+  <rdfs:subClassOf rdf:resource="#Application"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Application"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#hasRequirement"/>
+          <owl:someValuesFrom rdf:resource="#LoadBalancingRequirement"/>
+        </owl:Restriction>
+        <owl:Class>
+          <owl:unionOf rdf:parseType="Collection">
+            <rdf:Description rdf:about="#ContainerizedApplication"/>
+            <rdf:Description rdf:about="#VirtualServerApplication"/>
+          </owl:unionOf>
+        </owl:Class>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:onProperty rdf:resource="#recommendedService"/>
+      <owl:hasValue rdf:resource="#ElasticLoadBalancing"/>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+</owl:Class>
+
+<owl:NamedIndividual rdf:about="#AmazonS3">
+  <rdf:type rdf:resource="#StorageService"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Amazon S3</rdfs:label>
+  <serviceProvider rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Amazon Web Services</serviceProvider>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#AmazonEC2">
+  <rdf:type rdf:resource="#ComputeService"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Amazon EC2</rdfs:label>
+  <serviceProvider rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Amazon Web Services</serviceProvider>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#AmazonECSWithAWSFargate">
+  <rdf:type rdf:resource="#ComputeService"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Amazon ECS with AWS Fargate</rdfs:label>
+  <serviceProvider rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Amazon Web Services</serviceProvider>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#AWSLambda">
+  <rdf:type rdf:resource="#ComputeService"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">AWS Lambda</rdfs:label>
+  <serviceProvider rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Amazon Web Services</serviceProvider>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#AmazonRDS">
+  <rdf:type rdf:resource="#DatabaseService"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Amazon RDS</rdfs:label>
+  <serviceProvider rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Amazon Web Services</serviceProvider>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#AmazonDynamoDB">
+  <rdf:type rdf:resource="#DatabaseService"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Amazon DynamoDB</rdfs:label>
+  <serviceProvider rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Amazon Web Services</serviceProvider>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#AmazonCloudFront">
+  <rdf:type rdf:resource="#NetworkingService"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Amazon CloudFront</rdfs:label>
+  <serviceProvider rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Amazon Web Services</serviceProvider>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#ElasticLoadBalancing">
+  <rdf:type rdf:resource="#NetworkingService"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Elastic Load Balancing</rdfs:label>
+  <serviceProvider rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Amazon Web Services</serviceProvider>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#req_static_website_hosting">
+  <rdf:type rdf:resource="#StaticWebsiteHostingRequirement"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Static website hosting</rdfs:label>
+  <requirementDetail rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Static website hosting</requirementDetail>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#req_containerized_workload">
+  <rdf:type rdf:resource="#ContainerizedWorkloadRequirement"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Containerized workload</rdfs:label>
+  <requirementDetail rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Containerized workload</requirementDetail>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#req_event_driven_functions">
+  <rdf:type rdf:resource="#EventDrivenFunctionRequirement"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Event-driven functions</rdfs:label>
+  <requirementDetail rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Event-driven functions</requirementDetail>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#req_operating_system_control">
+  <rdf:type rdf:resource="#OSControlRequirement"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Operating-system control</rdfs:label>
+  <requirementDetail rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Operating-system control</requirementDetail>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#req_relational_database">
+  <rdf:type rdf:resource="#RelationalDatabaseRequirement"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Relational database</rdfs:label>
+  <requirementDetail rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Relational database</requirementDetail>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#req_key_value_database">
+  <rdf:type rdf:resource="#KeyValueDatabaseRequirement"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Key-value database</rdfs:label>
+  <requirementDetail rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Key-value database</requirementDetail>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#req_object_storage">
+  <rdf:type rdf:resource="#ObjectStorageRequirement"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Object storage</rdfs:label>
+  <requirementDetail rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Object storage</requirementDetail>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#req_global_content_delivery">
+  <rdf:type rdf:resource="#GlobalContentDeliveryRequirement"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Global content delivery</rdfs:label>
+  <requirementDetail rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Global content delivery</requirementDetail>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#req_load_balancing">
+  <rdf:type rdf:resource="#LoadBalancingRequirement"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Load balancing</rdfs:label>
+  <requirementDetail rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Load balancing</requirementDetail>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#static_portfolio_website">
+  <rdf:type rdf:resource="#Application"/>
+  <hasRequirement rdf:resource="#req_object_storage"/>
+  <hasRequirement rdf:resource="#req_static_website_hosting"/>
+  <applicationName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Static portfolio website</applicationName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#containerized_ecommerce_application">
+  <rdf:type rdf:resource="#Application"/>
+  <hasRequirement rdf:resource="#req_global_content_delivery"/>
+  <hasRequirement rdf:resource="#req_relational_database"/>
+  <hasRequirement rdf:resource="#req_containerized_workload"/>
+  <hasRequirement rdf:resource="#req_load_balancing"/>
+  <hasRequirement rdf:resource="#req_object_storage"/>
+  <applicationName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Containerized e-commerce application</applicationName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#event_driven_application">
+  <rdf:type rdf:resource="#Application"/>
+  <hasRequirement rdf:resource="#req_event_driven_functions"/>
+  <hasRequirement rdf:resource="#req_object_storage"/>
+  <hasRequirement rdf:resource="#req_key_value_database"/>
+  <applicationName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Event-driven application</applicationName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#virtual_server_application">
+  <rdf:type rdf:resource="#Application"/>
+  <hasRequirement rdf:resource="#req_relational_database"/>
+  <hasRequirement rdf:resource="#req_object_storage"/>
+  <hasRequirement rdf:resource="#req_operating_system_control"/>
+  <hasRequirement rdf:resource="#req_load_balancing"/>
+  <applicationName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Virtual server application</applicationName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#incomplete_container_prototype">
+  <rdf:type rdf:resource="#Application"/>
+  <hasRequirement rdf:resource="#req_containerized_workload"/>
+  <applicationName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Incomplete container prototype</applicationName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#unspecified_application">
+  <rdf:type rdf:resource="#Application"/>
+  <applicationName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Application with no recorded requirements</applicationName>
+</owl:NamedIndividual>
+
+<owl:AllDifferent>
+  <owl:distinctMembers rdf:parseType="Collection">
+    <rdf:Description rdf:about="#static_portfolio_website"/>
+    <rdf:Description rdf:about="#containerized_ecommerce_application"/>
+    <rdf:Description rdf:about="#event_driven_application"/>
+    <rdf:Description rdf:about="#virtual_server_application"/>
+    <rdf:Description rdf:about="#incomplete_container_prototype"/>
+    <rdf:Description rdf:about="#unspecified_application"/>
+  </owl:distinctMembers>
+</owl:AllDifferent>
+
+<owl:AllDifferent>
+  <owl:distinctMembers rdf:parseType="Collection">
+    <rdf:Description rdf:about="#req_static_website_hosting"/>
+    <rdf:Description rdf:about="#req_containerized_workload"/>
+    <rdf:Description rdf:about="#req_event_driven_functions"/>
+    <rdf:Description rdf:about="#req_operating_system_control"/>
+    <rdf:Description rdf:about="#req_relational_database"/>
+    <rdf:Description rdf:about="#req_key_value_database"/>
+    <rdf:Description rdf:about="#req_object_storage"/>
+    <rdf:Description rdf:about="#req_global_content_delivery"/>
+    <rdf:Description rdf:about="#req_load_balancing"/>
+  </owl:distinctMembers>
+</owl:AllDifferent>
+
+<owl:AllDifferent>
+  <owl:distinctMembers rdf:parseType="Collection">
+    <rdf:Description rdf:about="#AmazonS3"/>
+    <rdf:Description rdf:about="#AmazonEC2"/>
+    <rdf:Description rdf:about="#AmazonECSWithAWSFargate"/>
+    <rdf:Description rdf:about="#AWSLambda"/>
+    <rdf:Description rdf:about="#AmazonRDS"/>
+    <rdf:Description rdf:about="#AmazonDynamoDB"/>
+    <rdf:Description rdf:about="#AmazonCloudFront"/>
+    <rdf:Description rdf:about="#ElasticLoadBalancing"/>
+  </owl:distinctMembers>
+</owl:AllDifferent>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="#StaticWebsiteHostingRequirement"/>
+    <rdf:Description rdf:about="#ContainerizedWorkloadRequirement"/>
+    <rdf:Description rdf:about="#EventDrivenFunctionRequirement"/>
+    <rdf:Description rdf:about="#OSControlRequirement"/>
+    <rdf:Description rdf:about="#RelationalDatabaseRequirement"/>
+    <rdf:Description rdf:about="#KeyValueDatabaseRequirement"/>
+    <rdf:Description rdf:about="#ObjectStorageRequirement"/>
+    <rdf:Description rdf:about="#GlobalContentDeliveryRequirement"/>
+    <rdf:Description rdf:about="#LoadBalancingRequirement"/>
+  </owl:members>
+</owl:AllDisjointClasses>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="#StaticWebsite"/>
+    <rdf:Description rdf:about="#ContainerizedApplication"/>
+    <rdf:Description rdf:about="#EventDrivenApplication"/>
+    <rdf:Description rdf:about="#VirtualServerApplication"/>
+  </owl:members>
+</owl:AllDisjointClasses>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="#ComputeService"/>
+    <rdf:Description rdf:about="#StorageService"/>
+    <rdf:Description rdf:about="#DatabaseService"/>
+    <rdf:Description rdf:about="#NetworkingService"/>
+  </owl:members>
+</owl:AllDisjointClasses>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="#Application"/>
+    <rdf:Description rdf:about="#CloudService"/>
+    <rdf:Description rdf:about="#Requirement"/>
+  </owl:members>
+</owl:AllDisjointClasses>
+
+
+</rdf:RDF>
